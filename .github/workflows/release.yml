@@ -68,6 +68,12 @@ jobs:
           node-version: 22
           cache: "npm"
 
+      - name: Check changelog
+        run: |
+          npm run changelog:check
+          version="${{ steps.release.outputs.version }}"
+          test -s "changelog/${version}.md" || { echo "Missing release notes: changelog/${version}.md"; exit 1; }
+
       - name: Install root + CLI deps
         run: |
           npm ci

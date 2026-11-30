@@ -105,6 +105,9 @@ Five canonical state labels (`needs-triage`, `needs-info`, `ready-for-agent`, `r
 
 Single-context layout: `GLOSSARY.md` at the repo root plus `docs/adr/` for architecture decision records. See `docs/agents/domain.md`.
 
+- `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the `update-changelog` skill.
+- Load the `communication-style` skill once, at the start of the session, before your first reply.
+
 ## Engineering Principles, Coder Pool & Stack Craft Routing
 
 Before planning, writing, or reviewing code in this repository, read the applicable skills in `.agents/skills/`:

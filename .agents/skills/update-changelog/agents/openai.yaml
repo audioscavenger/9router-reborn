@@ -1,0 +1,5 @@
+interface:
+  display_name: "update-changelog"
+  short_description: "Write changelog/unreleased.md when the maintainer asks"
+policy:
+  allow_implicit_invocation: false
