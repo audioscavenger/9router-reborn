@@ -10,9 +10,9 @@
   the update-changelog skill before re-running.
 
   Usage:
-    node scripts/dev.mjs create-release --version 1.5.35
-    node scripts/dev.mjs create-release   (defaults to patch count since last v* tag)
-    node scripts/dev.mjs write-changelog  (draft unreleased.md only)
+    node scripts/changelog/dev.mjs create-release --version 1.5.35
+    node scripts/changelog/dev.mjs create-release   (defaults to patch count since last v* tag)
+    node scripts/changelog/dev.mjs write-changelog  (draft unreleased.md only)
 */
 
 import { spawnSync, execFileSync } from "node:child_process";
@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
+  "..",
   ".."
 );
 
@@ -226,9 +227,9 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log(`Usage:
-  node scripts/dev.mjs create-release --version <semver>
-  node scripts/dev.mjs create-release   (defaults to patch count since last v* tag)
-  node scripts/dev.mjs write-changelog
+  node scripts/changelog/dev.mjs create-release --version <semver>
+  node scripts/changelog/dev.mjs create-release   (defaults to patch count since last v* tag)
+  node scripts/changelog/dev.mjs write-changelog
 `);
 }
 
@@ -275,7 +276,7 @@ async function createRelease(versions) {
   run("node", ["scripts/changelog/build.mjs", "--release", version]);
 
   console.log("Running checks...");
-  run("npm", ["run", "check"]);
+  run("npm", ["run", "lint:all"]);
 
   console.log(`Bumping version to ${version}...`);
   run("node", ["scripts/bump-version.mjs", version]);

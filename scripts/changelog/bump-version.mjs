@@ -4,7 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..", "..");
 
 // This repo carries a single package manifest. The plugin manifest mirrors it
 // via scripts/sync-plugin-version.mjs, so the release flow runs that after bump.
