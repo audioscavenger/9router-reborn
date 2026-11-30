@@ -1,0 +1,5 @@
+interface:
+  display_name: "shell-craft"
+  short_description: "Enforce strict POSIX/Bash scripting standards, Windows Git Bash compatibility, safe quoting, idempotency, and zero-magic-literal rules for shell scripts and batch wrappers."
+policy:
+  allow_implicit_invocation: true

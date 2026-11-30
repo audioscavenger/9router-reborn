@@ -1,0 +1,5 @@
+interface:
+  display_name: "node-commonjs-craft"
+  short_description: "Enforce strict Node.js CommonJS module structure, centralized config, explicit boundary parsing, error handling, and Arrange-Act-Assert testing standards."
+policy:
+  allow_implicit_invocation: true

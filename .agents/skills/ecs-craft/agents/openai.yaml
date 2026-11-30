@@ -1,0 +1,5 @@
+interface:
+  display_name: "ecs-craft"
+  short_description: "Enforce data-oriented Entity-Component-System architecture, pure data components, deterministic system ordering, and zero-allocation hot loops."
+policy:
+  allow_implicit_invocation: true

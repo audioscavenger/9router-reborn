@@ -1,0 +1,5 @@
+interface:
+  display_name: "react-craft"
+  short_description: "Enforce clean component boundaries, minimal state, strict TypeScript/prop typing, and Arrange-Act-Assert testing for React applications."
+policy:
+  allow_implicit_invocation: true

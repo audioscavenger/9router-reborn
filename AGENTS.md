@@ -104,3 +104,31 @@ Five canonical state labels (`needs-triage`, `needs-info`, `ready-for-agent`, `r
 ### Domain docs
 
 Single-context layout: `GLOSSARY.md` at the repo root plus `docs/adr/` for architecture decision records. See `docs/agents/domain.md`.
+
+## Engineering Principles, Coder Pool & Stack Craft Routing
+
+Before planning, writing, or reviewing code in this repository, read the applicable skills in `.agents/skills/`:
+
+### Phase 1: Planning & Architecture (`to-spec`, `to-tickets`, `chief-of-staff`)
+- `.agents/skills/principle-subtract-before-you-add/SKILL.md` — delete or simplify existing layers before adding anything new.
+- `.agents/skills/principle-outcome-oriented-execution/SKILL.md` & `.agents/skills/principle-model-the-domain/SKILL.md` — define domain types, interfaces, and invariants first.
+- `.agents/skills/principle-type-system-discipline/SKILL.md` & `.agents/skills/principle-boundary-discipline/SKILL.md` — parse external data at boundaries and make illegal states unrepresentable.
+- `.agents/skills/principle-foundational-thinking/SKILL.md` — design around core data structures and change seams.
+
+### Phase 2: Implementation (`implement-spec`, `chief-of-staff` & Coder Pool `coder-heavy-1..3`, `coder-standard-1..2`)
+
+- **Coder Pool Rotation:** Always dispatch implementation tickets across the 5 general-purpose coder subagents (`coder-heavy-1`, `coder-heavy-2`, `coder-heavy-3`, `coder-standard-1`, `coder-standard-2`) using strict round-robin slot assignment.
+- **Heavy or standard:** `coder-heavy-*` hold Models with a million tokens of context; `coder-standard-*` hold 200k and up. Use a heavy coder when the ticket reads or writes enough to strain a 200k window: several large files, a repo-wide sweep, a long session that accumulates context. Use a standard coder for everything else; the work is the same, the context is smaller, and the Models behind it are cheaper and quicker. When in doubt, start standard and move the ticket to a heavy coder if it runs out of room.
+- **Why the rotation matters:** each bin is a different set of Models over four or five providers, so a parallel batch that gives every ticket a different bin spreads the requests instead of queueing them behind one provider's rate limit. Two tickets in the same batch never share a bin, and a batch never reuses a bin it already used for a running ticket.
+- **Load, not technology:** never pick a coder by the language or stack of the ticket; the stack is the craft skill's job. Pick by context need and by which bin is free.
+
+- `.agents/skills/principle-minimize-reader-load/SKILL.md` & `.agents/skills/principle-fix-root-causes/SKILL.md` — keep functions shallow, state local, and fix root causes instead of adding silent guards.
+- For stateful scripts, retries, or shared state: `.agents/skills/principle-make-operations-idempotent/SKILL.md` & `.agents/skills/principle-separate-before-serializing-shared-state/SKILL.md`.
+- Load the matching stack craft skill for the ticket's target stack tag:
+  - `.agents/skills/node-commonjs-craft/SKILL.md` (`[node]`)
+  - `.agents/skills/shell-craft/SKILL.md` (`[shell]`)
+  - `.agents/skills/react-craft/SKILL.md` (`[react]`)
+  - `.agents/skills/ecs-craft/SKILL.md` (`[ecs]`)
+
+### Phase 3: Review & Final Audit
+- `.agents/skills/no-comments/SKILL.md` — strip redundant/narrating comments and enforce stack craft Hard Bans (no hardcoded literals, no scattered `process.env`, no chained test assertions).
