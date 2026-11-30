@@ -1,3 +1,13 @@
+# v0.6.0 (2026-11-30)
+
+## Fork rebirth
+- **Rename**: fork identity changed to `9router-reborn`. GitHub repo renamed `audioscavenger/9router` → `audioscavenger/9router-reborn`; root package renamed `9router-app` → `9router-reborn`. Published CLI package stays `9router` (npm name owned by upstream decolua).
+- **Install**: community-scripts `install.sh` fork pulls prebuilt release tarballs from `audioscavenger/9router-reborn` GitHub Releases instead of compiling on host. Added `.github/workflows/release.yml` for GitHub-built artifacts.
+- **Lint**: added oxlint + eslint sonarjs/unicorn anti-slop rules.
+- **Docs**: moved `CLAUDE.md` → `AGENTS.md` with stub; added `docs/agents/` (issue tracker, triage labels, domain docs). Un-ignored `docs/agents/` in `.gitignore`.
+- **License**: copyright updated to include `audioscavenger`.
+- **Deleted**: `update.fork.sh` (replaced by community-scripts install.sh).
+
 # v0.5.124 (2026-11-29)
 
 ## Maintenance
