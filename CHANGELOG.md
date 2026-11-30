@@ -1,3 +1,8 @@
+# v0.5.124 (2026-11-29)
+
+## Maintenance
+- **Fork identity**: rename private package `9router-app` → `9router-reborn` and GitHub repo `audioscavenger/9router` → `audioscavenger/9router-reborn`; published CLI package stays `9router` (owned by upstream decolua). No runtime change.
+
 # v0.5.123 (2026-11-22)
 
 ## Features

@@ -1,0 +1,122 @@
+name: Build and Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing vX.Y.Z tag to publish"
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  NEXT_BUILD_WORKERS: 2
+
+jobs:
+  build-release:
+    name: Build CLI + Next standalone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref_name }}
+          fetch-depth: 1
+
+      - name: Validate semver tag + package versions match
+        id: release
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          tag="${RELEASE_TAG#v}"
+          export TAG="$tag"
+          node - <<'NODE'
+          const fs = require("fs");
+          const tag = process.env.TAG;
+          const match = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(tag);
+          if (!match) { console.error("bad tag", tag); process.exit(1); }
+          const root = JSON.parse(fs.readFileSync("package.json","utf8")).version;
+          const cli  = JSON.parse(fs.readFileSync("cli/package.json","utf8")).version;
+          if (root !== tag || cli !== tag) {
+            console.error(`versions mismatch: root=${root} cli=${cli} tag=${tag}`);
+            process.exit(1);
+          }
+          NODE
+          TAG="$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install root + CLI deps
+        run: |
+          npm ci
+          npm --prefix cli install --ignore-scripts --no-audit --no-fund
+
+      - name: Build Next.js standalone
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Build CLI tarball
+        run: npm run cli:pack
+
+      - name: Create GitHub Release (or update if re-dispatching)
+        id: create_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ steps.release.outputs.tag }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release exists -> will upload assets to existing release"
+            echo "release_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            gh release create "$tag" --title "$tag" --notes "9Router $tag" --latest=false
+            echo "release_exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload CLI tarball asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ steps.release.outputs.tag }}"
+          tgz=$(find . -maxdepth 1 -name "9router-*.tgz" | head -1)
+          gh release upload "$tag" "$tgz" --clobber
+
+      - name: Upload Next.js standalone bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ steps.release.outputs.tag }}"
+          # bundle the standalone output for deploy-from-release users
+          tar -czf "9router-standalone-${tag}.tar.gz" -C .next/standalone .
+          gh release upload "$tag" "9router-standalone-${tag}.tar.gz" --clobber
+
+      - name: Job summary
+        run: |
+          {
+            echo "## Published release ${{ steps.release.outputs.tag }}"
+            echo "- CLI tarball: \`9router-*.tgz\`"
+            echo "- Next standalone: \`9router-standalone-*.tar.gz\`"
+            echo "- Install: \`curl -fsSL https://raw.githubusercontent.com/audioscavenger/9router-reborn/main/scripts/install.sh | RELEASE_URL=https://github.com/audioscavenger/9router-reborn/releases/download/v${{ steps.release.outputs.tag }}/9router-${{ steps.release.outputs.tag }}.tgz bash\`"
+          } >> "$GITHUB_STEP_SUMMARY"

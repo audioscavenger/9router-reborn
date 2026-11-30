@@ -1,0 +1,43 @@
+{
+  "rules": {
+    "no-console": "warn",
+    "no-eval": "error",
+    "no-regex-spaces": "error",
+    "constructor-super": "error",
+    "no-constant-binary-expression": "error",
+    "no-constructor-return": "error",
+    "no-dupe-else-if": "error",
+    "no-empty": "error",
+    "no-ex-assign": "error",
+    "no-extra-boolean-cast": "warn",
+    "no-fallthrough": "error",
+    "no-invalid-regexp": "error",
+    "no-irregular-whitespace": "error",
+    "no-lossy-precision": "warn",
+    "no-misleading-character-class": "error",
+    "no-obj-calls": "error",
+    "no-redeclare": "error",
+    "no-regex-spaces": "error",
+    "no-sparse-arrays": "error",
+    "no-unreachable": "error",
+    "no-unsafe-finally": "error",
+    "no-unused-expressions": "warn",
+    "no-unused-labels": "error",
+    "no-useless-backreference": "error",
+    "require-await": "warn",
+    "use-isnan": "error",
+    "valid-typeof": "error",
+    "getter-return": "error"
+  },
+  "ignored": [
+    ".next/**",
+    "out/**",
+    "build/**",
+    "node_modules/**",
+    "dist/**",
+    "cli/dist/**",
+    "tests/node_modules/**",
+    "tests/__baseline__/**",
+    "coverage/**"
+  ]
+}
