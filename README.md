@@ -3,6 +3,14 @@
   
   # 9Router Reborn - FREE AI Router & Token Saver
   
+> **🛑 DEPRECATED — NO LONGER MAINTAINED.** This project is **deprecated**. **[OmniRoute](https://github.com/cheaper-inference/OmniRoute)** is the maintained successor that replaces 9Router completely (one OpenAI-compatible endpoint, 395+ providers, smart routing, quota-aware fallback, token compression, MCP/A2A). Please migrate to OmniRoute.
+>
+> - Source: https://github.com/cheaper-inference/OmniRoute
+> - npm: `npm install -g --ignore-scripts --include=optional omniroute` then run `omniroute`
+> - Docs / website: https://omniroute.online
+>
+> No further development, fixes, or releases will be made in this repository.
+
   > **⚠️ THIS IS A FORK** — Maintained by **@audioscavenger**. The original project (`decolua/9router`) has been effectively stalled since June 2026: last merge July 16, ~1,600 open PRs, ~1,500 open issues, ~100+ PRs/day backlog. This fork exists to keep fixes moving, ship releases via GitHub Actions, and publish a community-scripts installer. Thank you to the original authors for kickstarting the project.
   
   **Never stop coding. Save 20-40% tokens with RTK + auto-fallback to FREE & cheap AI models.**
