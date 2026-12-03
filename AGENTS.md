@@ -108,7 +108,7 @@ Single-context layout: `GLOSSARY.md` at the repo root plus `docs/adr/` for archi
 - `changelog/` is read-only: a fix, feature, or merged PR lands without a changelog line. Release notes are written only when the maintainer asks, through the `update-changelog` skill.
 - Load the `communication-style` skill once, at the start of the session, before your first reply.
 
-## Engineering Principles, Coder Pool & Stack Craft Routing
+## Engineering Principles, Coder Routing & Stack Craft
 
 Before planning, writing, or reviewing code in this repository, read the applicable skills in `.agents/skills/`:
 
@@ -118,13 +118,8 @@ Before planning, writing, or reviewing code in this repository, read the applica
 - `.agents/skills/principle-type-system-discipline/SKILL.md` & `.agents/skills/principle-boundary-discipline/SKILL.md` — parse external data at boundaries and make illegal states unrepresentable.
 - `.agents/skills/principle-foundational-thinking/SKILL.md` — design around core data structures and change seams.
 
-### Phase 2: Implementation (`implement-spec`, `chief-of-staff` & Coder Pool `coder-heavy-1..3`, `coder-standard-1..2`)
-
-- **Coder Pool Rotation:** Always dispatch implementation tickets across the 5 general-purpose coder subagents (`coder-heavy-1`, `coder-heavy-2`, `coder-heavy-3`, `coder-standard-1`, `coder-standard-2`) using strict round-robin slot assignment.
-- **Heavy or standard:** `coder-heavy-*` hold Models with a million tokens of context; `coder-standard-*` hold 200k and up. Use a heavy coder when the ticket reads or writes enough to strain a 200k window: several large files, a repo-wide sweep, a long session that accumulates context. Use a standard coder for everything else; the work is the same, the context is smaller, and the Models behind it are cheaper and quicker. When in doubt, start standard and move the ticket to a heavy coder if it runs out of room.
-- **Why the rotation matters:** each bin is a different set of Models over four or five providers, so a parallel batch that gives every ticket a different bin spreads the requests instead of queueing them behind one provider's rate limit. Two tickets in the same batch never share a bin, and a batch never reuses a bin it already used for a running ticket.
-- **Load, not technology:** never pick a coder by the language or stack of the ticket; the stack is the craft skill's job. Pick by context need and by which bin is free.
-
+### Phase 2: Implementation (`implement-spec`, `chief-of-staff`, `coder`, `coder-fast`)
+- **Coder Subagent Dispatch:** Spawn parallel instances of `coder` (up to 6 concurrent tickets) for standard or multi-file implementation work. Use `coder-fast` only for small, mechanical, single-file edits (renames, config tweaks, boilerplate tests). Never pick a coder by language or stack—load the matching stack craft skill instead.
 - `.agents/skills/principle-minimize-reader-load/SKILL.md` & `.agents/skills/principle-fix-root-causes/SKILL.md` — keep functions shallow, state local, and fix root causes instead of adding silent guards.
 - For stateful scripts, retries, or shared state: `.agents/skills/principle-make-operations-idempotent/SKILL.md` & `.agents/skills/principle-separate-before-serializing-shared-state/SKILL.md`.
 - Load the matching stack craft skill for the ticket's target stack tag:
@@ -133,5 +128,5 @@ Before planning, writing, or reviewing code in this repository, read the applica
   - `.agents/skills/react-craft/SKILL.md` (`[react]`)
   - `.agents/skills/ecs-craft/SKILL.md` (`[ecs]`)
 
-### Phase 3: Review & Final Audit
+### Phase 3: Review & Final Audit, retro (`reviewer`)
 - `.agents/skills/no-comments/SKILL.md` — strip redundant/narrating comments and enforce stack craft Hard Bans (no hardcoded literals, no scattered `process.env`, no chained test assertions).
